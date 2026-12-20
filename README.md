@@ -31,6 +31,7 @@ Papora flips it around. The landing page opens straight into the editor, the doc
 - **Three page themes, per document.** Light, Paper, and Dark, chosen per invoice or receipt instead of a global setting you forget to change.
 - **Custom fields cover the rest.** Invoice numbers, references, tax ids, payment handles - add as many label and value pairs as the document needs.
 - **It is free, and the source is right there.** MIT licensed. Fork it, run it for your own business, or change the defaults to your brand.
+- **Install it like an app.** A web manifest and a precaching service worker make it installable on desktop and mobile, and it keeps working offline once opened.
 
 # How It Works Under the Hood
 
