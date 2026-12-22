@@ -1,8 +1,26 @@
+import { nextSerial, padSerial } from "../../shared/documentVault.js";
+
+const toIsoDate = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+export const todayIsoDate = () => toIsoDate(new Date());
+
+export const addDaysIso = (iso, days) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() + days);
+  return toIsoDate(date);
+};
+
 export const defaultInvoiceData = {
   invoiceNumber: "INV-0001",
   serialNumber: "0001",
-  issueDate: "2025-09-12",
-  dueDate: "2025-10-12",
+  issueDate: todayIsoDate(),
+  dueDate: addDaysIso(todayIsoDate(), 30),
   symbol: "$",
   currency: "USD",
   theme: "light",
@@ -30,7 +48,8 @@ export const defaultInvoiceData = {
       price: 800.0,
     },
   ],
-  tax: 50.0,
+  taxPercent: 0,
+  discount: 0,
   payment: [
     { label: "Bank Code", value: "0000" },
     { label: "Payment Method", value: "Bank transfer" },
@@ -173,3 +192,65 @@ export const editorLabelClass = "block text-xs font-medium text-neutral-700 mb-1
 
 export const primaryButtonClass = "flex-1 px-4 py-2 bg-neutral-900 text-white rounded-sm hover:bg-neutral-800 cursor-pointer disabled:bg-neutral-300 disabled:cursor-not-allowed transition-colors"
 export const secondaryButtonClass = "flex-1 px-4 py-2 border border-neutral-300 text-neutral-700 rounded-sm hover:bg-neutral-50 cursor-pointer w-full transition-colors"
+
+// Invoice numbering and data migration.
+
+export const withNextInvoiceNumber = (data, docs = []) => {
+  const padded = padSerial(
+    nextSerial(
+      docs.map((doc) => doc.data?.invoiceNumber ?? doc.data?.serialNumber)
+    )
+  );
+  return { ...data, invoiceNumber: `INV-${padded}`, serialNumber: padded };
+};
+
+export const migrateInvoiceData = (data = {}) => {
+  const merged = {
+    ...defaultInvoiceData,
+    ...data,
+    billedBy: { ...defaultInvoiceData.billedBy, ...(data.billedBy || {}) },
+    billedTo: { ...defaultInvoiceData.billedTo, ...(data.billedTo || {}) },
+    termsSection: {
+      ...defaultInvoiceData.termsSection,
+      ...(data.termsSection || {}),
+    },
+    thankyouSection: {
+      ...defaultInvoiceData.thankyouSection,
+      ...(data.thankyouSection || {}),
+    },
+    customFields: {
+      ...defaultInvoiceData.customFields,
+      ...(data.customFields || {}),
+    },
+  };
+
+  if (!Array.isArray(merged.items)) merged.items = defaultInvoiceData.items;
+
+  if (data.taxPercent === undefined) {
+    // Older documents stored a flat tax amount. Convert it to the equivalent
+    // percentage so their totals do not change.
+    const subtotal = merged.items.reduce(
+      (sum, item) =>
+        sum + (Number(item.qty) || 0) * (Number(item.price) || 0),
+      0
+    );
+    const legacyTax = Number(data.tax) || 0;
+    merged.taxPercent =
+      subtotal > 0 && legacyTax > 0
+        ? Math.round((legacyTax / subtotal) * 10000) / 100
+        : 0;
+  }
+
+  if (typeof merged.discount !== "number") merged.discount = 0;
+  delete merged.tax;
+  return merged;
+};
+
+export const freshInvoiceData = (docs = []) => {
+  const today = todayIsoDate();
+  return {
+    ...withNextInvoiceNumber(migrateInvoiceData({}), docs),
+    issueDate: today,
+    dueDate: addDaysIso(today, 30),
+  };
+};

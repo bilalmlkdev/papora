@@ -43,7 +43,8 @@ const InvoiceWorkspace = ({ onSelect }) => {
 
   const product = {
     items: invoiceData.items,
-    tax: invoiceData.tax,
+    taxPercent: invoiceData.taxPercent,
+    discount: invoiceData.discount,
     symbol: invoiceData.symbol,
   };
 

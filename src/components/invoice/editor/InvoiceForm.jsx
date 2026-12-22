@@ -45,7 +45,8 @@ const InvoiceForm = () => {
     updateTermsSection,
     updateThankyouSection,
     updateSignatureText,
-    updateTax,
+    updateTaxPercent,
+    updateDiscount,
     uploadLogo,
     uploadSignature,
     removeLogo,
@@ -323,7 +324,8 @@ const InvoiceForm = () => {
         toggleSection={toggleSection}
         removeItem={removeItem}
         editingStates={editingStates}
-        updateTax={updateTax}
+        updateTaxPercent={updateTaxPercent}
+        updateDiscount={updateDiscount}
         buttonClass={buttonClass}
         updateItem={updateItem}
         addItem={addItem}

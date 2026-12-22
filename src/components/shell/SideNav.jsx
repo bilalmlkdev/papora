@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowUpRight, Bug, FileText, Github, Heart, LayoutTemplate, Shapes } from "lucide-react";
+import DocumentsPanel from "../shared/DocumentsPanel.jsx";
 
 const OPEN_SOURCE_PROJECTS = [
   { name: "Readmade", url: "https://github.com/bilalmlkdev/readmade", icon: Shapes },
@@ -58,6 +59,8 @@ const SideNav = ({ active = "invoice", onSelect = () => {} }) => {
             New receipt
           </h1>
         </button>
+
+        <DocumentsPanel />
       </div>
       {/* <div className="flex justify-start items-center gap-2 bg-neutral-50/50 rounded-sm px-4 py-1 mt-6">
         <h1 className="text-neutral-800 text-xs">Product</h1>

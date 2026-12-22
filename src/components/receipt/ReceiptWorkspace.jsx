@@ -50,7 +50,8 @@ const ReceiptWorkspace = ({ onSelect }) => {
 
   const product = {
     items: receiptData.items,
-    tax: receiptData.tax,
+    taxPercent: receiptData.taxPercent,
+    discount: receiptData.discount,
     symbol: receiptData.symbol,
     receivedAmount: receiptData.receivedAmount,
   };

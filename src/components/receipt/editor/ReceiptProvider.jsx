@@ -1,25 +1,205 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { currency, themes } from "../../invoice/data/defaults.js";
 import { normalizeTheme } from "../../invoice/data/themePresets.js";
-import { defaultReceiptData } from "../defaults.js";
+import { defaultReceiptData, freshReceiptData, migrateReceiptData, withNextReceiptNumber } from "../defaults.js";
 import { idbSet, idbGet, idbDelete } from "../../invoice/utils/imageVault.js";
 import { ReceiptContext } from "./receiptState.js";
+import { DocumentsContext } from "../../shared/documentsContext.js";
+import {
+  createDocId,
+  deleteDocument,
+  duplicateDocument,
+  getDocument,
+  listDocuments,
+  saveDocument,
+} from "../../shared/documentVault.js";
+import { computeTotals } from "../../shared/totals.js";
+
+const KIND = "receipt";
+const ACTIVE_DOC_KEY = "papora_active_receipt";
+const LEGACY_DATA_KEY = "receiptData";
+const AUTOSAVE_MS = 500;
 
 export const ReceiptProvider = ({ children }) => {
-  const [receiptData, setReceiptData] = useState(() => {
-    try {
-      const saved = localStorage.getItem("receiptData");
-      return saved ? JSON.parse(saved) : defaultReceiptData;
-    } catch {
-      return defaultReceiptData;
-    }
-  });
+  const [receiptData, setReceiptData] = useState(defaultReceiptData);
   const [logoImage, setLogoImage] = useState(null);
   const [signatureImage, setSignatureImage] = useState(null);
+  const [currentDocumentId, setCurrentDocumentId] = useState(null);
+  const [documents, setDocuments] = useState([]);
+  const hydratedRef = useRef(false);
+  const latestRef = useRef({ id: null, data: null });
 
   useEffect(() => {
-    localStorage.setItem("receiptData", JSON.stringify(receiptData));
-  }, [receiptData]);
+    let cancelled = false;
+
+    (async () => {
+      let docs = [];
+      try {
+        docs = await listDocuments(KIND);
+      } catch {
+        docs = [];
+      }
+
+      let doc = null;
+      const activeId = localStorage.getItem(ACTIVE_DOC_KEY);
+      if (activeId) {
+        try {
+          doc = await getDocument(activeId);
+        } catch {
+          doc = null;
+        }
+      }
+      if (!doc && docs.length > 0) {
+        try {
+          doc = await getDocument(docs[0].id);
+        } catch {
+          doc = null;
+        }
+      }
+
+      let data;
+      if (doc) {
+        data = migrateReceiptData(doc.data);
+        try {
+          doc = await saveDocument({ ...doc, data });
+        } catch {
+          // Keep the in-memory copy even if the write fails.
+        }
+      } else {
+        let legacy = null;
+        try {
+          legacy = JSON.parse(localStorage.getItem(LEGACY_DATA_KEY) || "null");
+        } catch {
+          legacy = null;
+        }
+        data = legacy ? migrateReceiptData(legacy) : freshReceiptData(docs);
+        try {
+          // A stable id for the very first document: React StrictMode runs the
+          // init effect twice, and a random id would create two documents.
+          doc = await saveDocument({ id: `${KIND}-boot`, kind: KIND, data });
+          docs = await listDocuments(KIND);
+        } catch {
+          doc = { id: `${KIND}-boot`, kind: KIND, data };
+        }
+      }
+
+      if (cancelled) return;
+      setReceiptData(data);
+      setCurrentDocumentId(doc.id);
+      localStorage.setItem(ACTIVE_DOC_KEY, doc.id);
+      localStorage.removeItem(LEGACY_DATA_KEY);
+      setDocuments(docs);
+      latestRef.current = { id: doc.id, data };
+      hydratedRef.current = true;
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    latestRef.current = { id: currentDocumentId, data: receiptData };
+  }, [receiptData, currentDocumentId]);
+
+  useEffect(() => {
+    if (!hydratedRef.current || !currentDocumentId) return;
+    const payload = { id: currentDocumentId, kind: KIND, data: receiptData };
+    const timeout = setTimeout(() => {
+      saveDocument(payload)
+        .then(() => listDocuments(KIND))
+        .then(setDocuments)
+        .catch(() => {});
+    }, AUTOSAVE_MS);
+    return () => clearTimeout(timeout);
+  }, [receiptData, currentDocumentId]);
+
+  useEffect(
+    () => () => {
+      const { id, data } = latestRef.current;
+      if (hydratedRef.current && id && data) {
+        saveDocument({ id, kind: KIND, data }).catch(() => {});
+      }
+    },
+    []
+  );
+
+  const persistCurrent = useCallback(async () => {
+    const { id, data } = latestRef.current;
+    if (id && data) {
+      try {
+        await saveDocument({ id, kind: KIND, data });
+      } catch {
+        // Best effort.
+      }
+    }
+  }, []);
+
+  const openDocument = useCallback(
+    async (id) => {
+      await persistCurrent();
+      const doc = await getDocument(id);
+      if (!doc) return;
+      const data = migrateReceiptData(doc.data);
+      setReceiptData(data);
+      setCurrentDocumentId(doc.id);
+      localStorage.setItem(ACTIVE_DOC_KEY, doc.id);
+      setDocuments(await listDocuments(KIND));
+    },
+    [persistCurrent]
+  );
+
+  const createFreshDocument = useCallback(async () => {
+    const docs = await listDocuments(KIND);
+    const data = freshReceiptData(docs);
+    const doc = await saveDocument({ id: createDocId(), kind: KIND, data });
+    setReceiptData(data);
+    setCurrentDocumentId(doc.id);
+    localStorage.setItem(ACTIVE_DOC_KEY, doc.id);
+    setDocuments(await listDocuments(KIND));
+  }, []);
+
+  const newDocument = useCallback(async () => {
+    await persistCurrent();
+    await createFreshDocument();
+  }, [persistCurrent, createFreshDocument]);
+
+  const duplicateCurrentDocument = useCallback(
+    async (id) => {
+      await persistCurrent();
+      const docs = await listDocuments(KIND);
+      const copy = await duplicateDocument(id, (data) =>
+        withNextReceiptNumber(migrateReceiptData(data), docs)
+      );
+      if (!copy) return;
+      setReceiptData(copy.data);
+      setCurrentDocumentId(copy.id);
+      localStorage.setItem(ACTIVE_DOC_KEY, copy.id);
+      setDocuments(await listDocuments(KIND));
+    },
+    [persistCurrent]
+  );
+
+  const removeDocument = useCallback(
+    async (id) => {
+      await deleteDocument(id);
+      const docs = await listDocuments(KIND);
+      setDocuments(docs);
+      if (id !== currentDocumentId) return;
+
+      if (docs.length > 0) {
+        const doc = await getDocument(docs[0].id);
+        if (doc) {
+          setReceiptData(migrateReceiptData(doc.data));
+          setCurrentDocumentId(doc.id);
+          localStorage.setItem(ACTIVE_DOC_KEY, doc.id);
+        }
+      } else {
+        await createFreshDocument();
+      }
+    },
+    [currentDocumentId, createFreshDocument]
+  );
 
   useEffect(() => {
     (async () => {
@@ -153,9 +333,17 @@ export const ReceiptProvider = ({ children }) => {
     setReceiptData((prev) => ({ ...prev, signatureText: value }));
   };
 
-  const updateTax = (value) => {
-    const tax = typeof value === "number" ? value : parseFloat(value) || 0;
-    setReceiptData((prev) => ({ ...prev, tax: Math.max(0, tax) }));
+  const updateTaxPercent = (value) => {
+    const taxPercent = typeof value === "number" ? value : parseFloat(value) || 0;
+    setReceiptData((prev) => ({
+      ...prev,
+      taxPercent: Math.min(100, Math.max(0, taxPercent)),
+    }));
+  };
+
+  const updateDiscount = (value) => {
+    const discount = typeof value === "number" ? value : parseFloat(value) || 0;
+    setReceiptData((prev) => ({ ...prev, discount: Math.max(0, discount) }));
   };
 
   const updateReceivedAmount = (value) => {
@@ -207,14 +395,18 @@ export const ReceiptProvider = ({ children }) => {
     idbDelete("receipt_signature");
   };
 
-  const subtotal = receiptData.items.reduce((sum, item) => sum + item.qty * item.price, 0);
-  const total = subtotal + receiptData.tax;
+  const { subtotal, discountAmount, taxAmount, total } = computeTotals(
+    receiptData.items,
+    receiptData
+  );
 
   const value = {
     receiptData,
     logoImage,
     signatureImage,
     subtotal,
+    discountAmount,
+    taxAmount,
     total,
     currency,
     themes,
@@ -235,7 +427,8 @@ export const ReceiptProvider = ({ children }) => {
     updateTermsSection,
     updateThankyouSection,
     updateSignatureText,
-    updateTax,
+    updateTaxPercent,
+    updateDiscount,
     updateReceivedAmount,
     uploadLogo,
     uploadSignature,
@@ -243,9 +436,23 @@ export const ReceiptProvider = ({ children }) => {
     removeSignature,
   };
 
-  return <ReceiptContext.Provider value={value}>{children}</ReceiptContext.Provider>;
+  const documentsApi = {
+    kind: KIND,
+    documents,
+    currentId: currentDocumentId,
+    openDocument,
+    newDocument,
+    duplicateDocument: duplicateCurrentDocument,
+    deleteDocument: removeDocument,
+  };
+
+  return (
+    <ReceiptContext.Provider value={value}>
+      <DocumentsContext.Provider value={documentsApi}>
+        {children}
+      </DocumentsContext.Provider>
+    </ReceiptContext.Provider>
+  );
 };
 
 export default ReceiptProvider;
-
-

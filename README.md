@@ -25,6 +25,9 @@ Papora flips it around. The landing page opens straight into the editor, the doc
 
 - **You see the invoice while you type it.** The document on the right updates with every field you touch - no preview button, no refresh, no guessing what the PDF will look like.
 - **The PDF is built from the same data you previewed.** Export runs through `@react-pdf/renderer` against the exact context the preview read, so what you approved on screen is what your client opens.
+- **Your documents are saved.** Every invoice and receipt is kept in IndexedDB in your own browser and autosaved as you type. The side nav lists them so you can reopen, duplicate or delete them - nothing is ever uploaded.
+- **Clients and items are reusable.** The client book fills a whole client in one click, and the item library brings back services you bill often.
+- **Tax and discounts are real math.** A tax percentage applies on what is left after the discount, and the totals you read on screen are the totals in the PDF.
 - **Nothing you type ever leaves the device.** No account, no server, no analytics. Uploaded logos and signatures are cached in IndexedDB and stay there.
 - **Invoices and receipts share one editor.** Switch between them from the sidebar - same flow, same themes, same currencies, independent documents.
 - **Money is formatted properly.** A country picker with flags, codes, and symbols drives every price field, so totals stay consistent across the document.
@@ -129,9 +132,10 @@ Deploys cleanly to Vercel with zero configuration - a static Vite build, no serv
 
 Worth knowing about before you rely on this for something critical:
 
-- **Documents do not persist.** Closing the tab discards the invoice unless your browser restores it - by design, since nothing is stored server-side. The PDF is your record; there is no draft system yet.
+- **Documents live in this browser only.** They are autosaved to IndexedDB, with no sync between devices and no recovery after clearing site data. The PDF is still your permanent record.
+- **Logo and signature are shared across documents.** They are stored once per editor kind, not per document.
 - **Export typography is Helvetica, screen typography is Inter.** `@react-pdf/renderer` ships the standard PDF fonts, and the export uses Helvetica, so weights and letterforms in the file are close to but not identical to the preview. Invoice and receipt previews deliberately keep Inter for this reason.
-- **Tax is one manual amount per document.** The calculation section takes a single tax value that is added to the subtotal - no percentage math, no per-line tax, no multiple tax classes.
+- **Tax is a single percentage per document.** One rate applied to the discounted subtotal - no per-line tax and no multiple tax classes.
 - **No test suite yet.** ESLint and a production build are the only automated checks; CI runs exactly those two.
 - **Single language, single currency per document.** The interface is English only, there is no currency conversion, and mixing currencies inside one invoice is not supported.
 

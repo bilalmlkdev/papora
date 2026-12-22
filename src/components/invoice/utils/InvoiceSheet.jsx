@@ -1,16 +1,14 @@
 import React from "react";
 import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
 import { createPdfStyles } from "./pdfStyles.js";
+import { computeTotals } from "../../shared/totals.js";
 
 const InvoiceSheet = ({ data }) => {
   const styles = createPdfStyles(data.theme);
-  const subtotal =
-    data.items?.reduce(
-      (sum, item) => sum + (item.qty || 0) * (item.price || 0),
-      0
-    ) || 0;
-  const tax = data.tax || 0;
-  const total = subtotal + tax;
+  const { discountAmount, taxAmount, taxRate, total } = computeTotals(
+    data.items || [],
+    data
+  );
   const payment =
     data.payment?.map((item) => ({
       [item.label]: item.value,
@@ -120,10 +118,20 @@ const InvoiceSheet = ({ data }) => {
 
         <View style={styles.calculationSection}>
           <View style={styles.calculationContainer}>
+            {discountAmount > 0 && (
+              <View style={styles.calculationRow}>
+                <Text style={styles.calculationLabel}>Discount</Text>
+                <Text style={styles.calculationValue}>
+                  - {data.symbol || "$"} {discountAmount.toFixed(2)}
+                </Text>
+              </View>
+            )}
             <View style={styles.calculationRow}>
-              <Text style={styles.calculationLabel}>Tax</Text>
+              <Text style={styles.calculationLabel}>
+                Tax{taxRate > 0 ? ` (${taxRate}%)` : ""}
+              </Text>
               <Text style={styles.calculationValue}>
-                {data.symbol || "$"} {tax.toFixed(2)}
+                {data.symbol || "$"} {taxAmount.toFixed(2)}
               </Text>
             </View>
             <View style={styles.totalRow}>

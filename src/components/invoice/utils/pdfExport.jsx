@@ -17,7 +17,8 @@ export const createPdfBlob = async ({ invoiceData, logoImage, signatureImage, te
         payment: invoiceData.payment || [],
         termsSection: invoiceData.termsSection || { title: '', text: '' },
         thankyouSection: invoiceData.thankyouSection || { title: '', text: '' },
-        tax: invoiceData.tax || 0,
+        taxPercent: invoiceData.taxPercent || 0,
+        discount: invoiceData.discount || 0,
         symbol: invoiceData.symbol || '$',
         signatureText: invoiceData.signatureText || ''
     };

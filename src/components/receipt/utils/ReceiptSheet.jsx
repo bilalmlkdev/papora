@@ -1,13 +1,11 @@
 import React from "react";
 import { Document, Page, Text, View, Image } from "@react-pdf/renderer";
 import { createPdfStyles } from "../../invoice/utils/pdfStyles.js";
+import { computeTotals } from "../../shared/totals.js";
 
 const ReceiptSheet = ({ data }) => {
   const styles = createPdfStyles(data.theme);
-  const subtotal =
-    data.items?.reduce((sum, item) => sum + (item.qty || 0) * (item.price || 0), 0) || 0;
-  const tax = data.tax || 0;
-  const total = subtotal + tax;
+  const { total } = computeTotals(data.items || [], data);
   const payment = data.payment?.map((item) => ({ [item.label]: item.value })) || [];
 
   return (

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Plus, Edit3, Save, Trash2 } from "lucide-react";
 import SectionFold from "../../shared/SectionFold.jsx";
 import FieldDialog from "../../shared/FieldDialog.jsx";
+import ClientBook from "../../shared/ClientBook.jsx";
 
 const BillToEditor = ({
   openSections,
@@ -67,6 +68,15 @@ const BillToEditor = ({
             rows="3"
           />
         </div>
+
+        <ClientBook
+          client={invoiceData.billedTo}
+          onPick={(saved) => {
+            updateBilledTo("name", saved.name);
+            updateBilledTo("contact", saved.contact);
+            updateBilledTo("address", saved.address);
+          }}
+        />
 
         {/* Custom Fields Section */}
         {invoiceData.customFields.client.length > 0 && (

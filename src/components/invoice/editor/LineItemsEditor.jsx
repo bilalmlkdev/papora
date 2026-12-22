@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import SectionFold from "../../shared/SectionFold.jsx";
 import AmountField from "../../shared/AmountField.jsx";
-import { Plus, Trash2, Edit3, Save } from "lucide-react";
+import { Bookmark, Plus, Trash2, Edit3, Save } from "lucide-react";
 import ItemDialog from "../../shared/ItemDialog.jsx";
+import ItemLibrary from "../../shared/ItemLibrary.jsx";
+import { deleteItem, listItems, saveItem } from "../../shared/itemBook.js";
 import { editorInputClass, primaryButtonClass, secondaryButtonClass } from "../data/defaults.js";
 
 const numberInputClass = `${editorInputClass}`;
@@ -14,7 +16,8 @@ const LineItemsEditor = ({
   toggleSection,
   removeItem,
   editingStates,
-  updateTax,
+  updateTaxPercent,
+  updateDiscount,
   updateReceivedAmount,
   buttonClass,
   updateItem,
@@ -29,6 +32,7 @@ const LineItemsEditor = ({
     qty: 1,
     price: 0,
   });
+  const [library, setLibrary] = useState(() => listItems());
 
   const handleAddClick = () => {
     setItemForm({ name: "", description: "", qty: 1, price: 0 });
@@ -128,13 +132,13 @@ const LineItemsEditor = ({
           <div className="mt-4 pt-4 border-t border-dashed border-neutral-100 mb-4">
             <div className="flex justify-between items-center p-3 bg-neutral-50 rounded-lg">
               <span className="font-medium text-xs text-neutral-800">
-                Tax Amount
+                Tax (%)
               </span>
               {editingStates.tax ? (
                 <div className="flex gap-2">
                   <AmountField
-                    value={invoiceData.tax}
-                    onChange={updateTax}
+                    value={invoiceData.taxPercent}
+                    onChange={updateTaxPercent}
                     min={0}
                     className={`${numberInputClass} w-24 px-2 py-1`}
                   />
@@ -148,11 +152,45 @@ const LineItemsEditor = ({
               ) : (
                 <div className="flex items-center gap-4">
                   <span className="font-medium text-xs text-neutral-800">
-                    {invoiceData.symbol}
-                    {invoiceData.tax.toFixed(2)}
+                    {(invoiceData.taxPercent || 0).toFixed(2)}%
                   </span>
                   <button
                     onClick={() => toggleEdit("tax")}
+                    className="p-2 hover:bg-neutral-100 cursor-pointer rounded"
+                  >
+                    <Edit3 size={14} className="text-neutral-600" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-between items-center p-3 bg-neutral-50 rounded-lg mt-3">
+              <span className="font-medium text-xs text-neutral-800">
+                Discount
+              </span>
+              {editingStates.discount ? (
+                <div className="flex gap-2">
+                  <AmountField
+                    value={invoiceData.discount}
+                    onChange={updateDiscount}
+                    min={0}
+                    className={`${numberInputClass} w-24 px-2 py-1`}
+                  />
+                  <button
+                    onClick={() => toggleEdit("discount")}
+                    className="p-2 rounded bg-neutral-100/50 hover:bg-cyan-100/50 cursor-pointer"
+                  >
+                    <Save className="size-4 text-neutral-700" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-4">
+                  <span className="font-medium text-xs text-neutral-800">
+                    {invoiceData.symbol}
+                    {(invoiceData.discount || 0).toFixed(2)}
+                  </span>
+                  <button
+                    onClick={() => toggleEdit("discount")}
                     className="p-2 hover:bg-neutral-100 cursor-pointer rounded"
                   >
                     <Edit3 size={14} className="text-neutral-600" />
@@ -196,6 +234,27 @@ const LineItemsEditor = ({
               </div>
             )}
           </div>
+
+          {library.length > 0 && (
+            <div className="mb-4">
+              <p className="text-[11px] font-medium text-neutral-500 mb-1">
+                Item library
+              </p>
+              <ItemLibrary
+                items={library}
+                symbol={invoiceData.symbol}
+                onAdd={(entry) =>
+                  addItem({
+                    name: entry.name,
+                    description: entry.description,
+                    qty: 1,
+                    price: entry.price,
+                  })
+                }
+                onDelete={(id) => setLibrary(deleteItem(id))}
+              />
+            </div>
+          )}
 
           <button onClick={handleAddClick} className={buttonClass}>
             <Plus size={16} />
@@ -259,6 +318,13 @@ const LineItemsEditor = ({
               />
             </div>
           </div>
+          <button
+            onClick={() => setLibrary(saveItem(itemForm))}
+            disabled={!itemForm.name.trim()}
+            className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-900 disabled:text-neutral-300 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <Bookmark size={12} /> Save to item library
+          </button>
           <div className="flex gap-3 pt-4">
             <button
               onClick={handleAddSubmit}

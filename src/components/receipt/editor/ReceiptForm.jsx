@@ -40,7 +40,8 @@ const ReceiptForm = () => {
     updateTermsSection,
     updateThankyouSection,
     updateSignatureText,
-    updateTax,
+    updateTaxPercent,
+    updateDiscount,
     updateReceivedAmount,
     uploadLogo,
     uploadSignature,
@@ -285,7 +286,8 @@ const ReceiptForm = () => {
         inputClass={inputClass}
         invoiceData={receiptData}
         editingStates={editingStates}
-        updateTax={updateTax}
+        updateTaxPercent={updateTaxPercent}
+        updateDiscount={updateDiscount}
         updateReceivedAmount={updateReceivedAmount}
         buttonClass={buttonClass}
         updateItem={updateItem}
