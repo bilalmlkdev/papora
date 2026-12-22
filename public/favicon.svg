@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Papora</title>
   <defs>
     <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#26262A"/>
@@ -18,5 +19,7 @@
   <rect width="512" height="512" rx="118" fill="url(#ink)"/>
   <rect width="512" height="512" rx="118" fill="url(#sheen)"/>
   <rect x="9" y="9" width="494" height="494" rx="110" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="3"/>
-  <path d="M182 362 V150 h74 a74 74 0 0 1 0 148 h-74" fill="none" stroke="url(#cream)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(132 389.2) scale(0.78)">
+    <path d="M164 0L-14 0L-13-5L-6.5-5Q9.5-5 22.5-10.2Q35.5-15.5 39.5-35L99.5-318Q102.5-330 102.5-335Q102.5-346 92.5-349Q82.5-352 66.5-352L60-352L61-357L206-357Q267-357 299.5-333Q332-309 332-261Q332-242 325.8-220.2Q319.5-198.5 302.8-179.5Q286-160.5 254.5-148.5Q223-136.5 172.5-136.5L140.5-136.5L119-38.5Q118-33.5 117-29Q116-24.5 116-22Q116-11 125.3-8Q134.5-5 148.5-5L165-5L164 0M141.5-141.5L156-141.5Q183.5-141.5 201.8-154.2Q220-167 230.5-187.7Q241-208.5 245.5-232.2Q250-256 250-278Q250-319.5 236.3-335.7Q222.5-352 199-352L187-352" fill="url(#cream)"/>
+  </g>
 </svg>
