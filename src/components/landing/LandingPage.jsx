@@ -18,11 +18,6 @@ const LINKS = {
     "mailto:bilalmlkdev@gmail.com?subject=Papora%20Bug%20Report&body=Please%20describe%20the%20bug%20and%20how%20to%20reproduce%20it.",
 };
 
-const FOOTER_TOOLS = [
-  { name: "Readmade", desc: "Your reading list, organized", url: "https://github.com/bilalmlkdev/readmade" },
-  { name: "Pickfrompic", desc: "Pull colors from any image", url: "https://github.com/bilalmlkdev/pickfrompic" },
-];
-
 const FOOTER_LINKS = [
   { label: "GitHub", url: LINKS.github },
   { label: "Twitter", url: LINKS.twitter },
@@ -34,10 +29,10 @@ const footLinkClass =
   "group inline-flex items-center gap-1.5 text-sm text-neutral-600 transition-colors hover:text-neutral-900";
 
 const HOW_IT_WORKS = [
-  "Open the editor and put down the basics - your business, who you are billing, and what you charge. The form asks for only what belongs on the document.",
-  "Every line you type lands on the page beside you. No preview button, no guesswork - what you see is exactly what downloads.",
-  "Totals, dates, notes, payment details - adjust any of it until it reads right, and the document keeps up as you go.",
-  "Hit download and a print-ready PDF is yours. Blank page to finished invoice, all inside one tab.",
+  "Open the editor and fill in the basics: your business, the client, and the items you are billing for.",
+  "The document beside the form updates with every field you change. There is no separate preview step.",
+  "Dates, totals, notes, payment details and custom fields are editable too, and the totals recalculate as you change items, tax or discounts.",
+  "Press Download PDF and the file is generated in your browser and saved to your device.",
 ];
 
 const WALLPAPER_MASK = {
@@ -55,15 +50,15 @@ const SHOWCASE = [
   {
     label: "Editor",
     title: "Built as you type",
-    desc: "Each field you touch updates the document in real time.",
+    desc: "Each field you change updates the document in real time.",
     image: editorInv,
     alt: "Papora invoice editor",
     extraPad: true,
   },
   {
     label: "PDF",
-    title: "One click to a finished file",
-    desc: "Take away a crisp, print-ready PDF the moment it looks right.",
+    title: "Download the finished file",
+    desc: "The PDF is generated from the same data shown on screen.",
     image: pdfInv,
     alt: "Papora invoice PDF preview",
   },
@@ -71,9 +66,9 @@ const SHOWCASE = [
 
 const FEATURES = [
   { icon: Eye, label: "Updates live" },
-  { icon: FileDown, label: "Clean PDF export" },
-  { icon: Shield, label: "Private by design" },
-  { icon: Gift, label: "Free forever" },
+  { icon: FileDown, label: "PDF export" },
+  { icon: Shield, label: "Runs in your browser" },
+  { icon: Gift, label: "Open source (MIT)" },
 ];
 
 const LandingPage = ({ onNavigate }) => {
@@ -109,13 +104,13 @@ const LandingPage = ({ onNavigate }) => {
         </header>
 
         <div className="relative z-10 flex min-h-[52dvh] flex-col items-center justify-center px-6 pt-8 text-center md:min-h-[48dvh] md:pt-12">
-          <p className="text-xs text-neutral-600 bg-white/30 bg-transparent py-1 px-3 rounded-full">Free - no sign-up, no account</p>
+          <p className="text-xs text-neutral-600 bg-white/30 bg-transparent py-1 px-3 rounded-full">Open source - no account needed</p>
           <h1 className="mt-4 max-w-2xl text-6xl leading-[1] text-black">
-            Invoices that look sharp, <br /> made in minutes
+            Invoices and receipts, <br /> made in your browser
           </h1>
           <p className="mx-auto mt-5 max-w-lg text-base leading-normal text-neutral-800 md:max-w-lg">
-            Type your details, watch the page build itself, and download a clean
-            PDF the moment it looks right.
+            Type your details, see the document update as you go, and download
+            it as a PDF.
           </p>
           <div className="mt-8">
             <button type="button" onClick={() => onNavigate("app")} className={btnBlack}>
@@ -151,12 +146,12 @@ const LandingPage = ({ onNavigate }) => {
         <section className="border-t border-neutral-100 bg-white">
           <div className="mx-auto max-w-2xl px-6 py-20 md:py-28">
             <h2 className="text-2xl text-neutral-900 md:text-3xl">
-              Everything an invoice needs. Nothing it doesn&apos;t.
+              What the editor includes
             </h2>
             <p className="mt-3 text-xs text-neutral-500">Free - no account, no subscription</p>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-neutral-600">
-              Write the invoice, watch it update live, and walk away with a
-              polished PDF - one flow, no steps to skip.
+              Write the invoice, watch it update live, and download the PDF.
+              Invoices and receipts use the same editor.
             </p>
 
             <div className="mt-14 grid gap-12 md:mt-16 md:grid-cols-2 md:gap-8">
@@ -201,10 +196,10 @@ const LandingPage = ({ onNavigate }) => {
 
         <section className="mx-auto max-w-2xl px-6 py-20 text-center md:py-28">
           <h2 className="text-2xl text-neutral-900 md:text-3xl">
-            Your first invoice is minutes away
+            Open the editor
           </h2>
           <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-neutral-500">
-            No sign-up wall, no setup - just open the editor and start.
+            No account and no setup. It runs in the browser.
           </p>
           <button
             type="button"
@@ -220,38 +215,17 @@ const LandingPage = ({ onNavigate }) => {
           <div className="mx-auto max-w-2xl px-6 pb-20 md:pb-28">
             <div className="space-y-10">
               <p className="text-2xl leading-snug text-neutral-800">
-                Papora is open source and free for personal use and client work
-                alike - no sign-up, no subscription, no fine print.
+                Papora is open source under the MIT license. There is no account,
+                no subscription and no server - it runs entirely in your
+                browser, and your documents are saved in it.
               </p>
               <p className="text-2xl leading-snug text-neutral-800">
-                It exists because invoicing should not need a tutorial: type your
-                details, glance at the page, download the PDF. Anyone can run it,
-                fork it, or host their own copy.
+                You can run it, fork it or host your own copy. Type your details,
+                check the page, download the PDF.
               </p>
               <p className="text-2xl leading-snug text-neutral-800">
-                If it saves you time, a star on GitHub takes a second. If you want
-                to back what comes next, the coffee link is right below.
-              </p>
-              <p className="text-2xl leading-snug text-neutral-800">
-                More free open source tools from the same builder -{" "}
-                <a
-                  href={FOOTER_TOOLS[0].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-900"
-                >
-                  Readmade
-                </a>
-                , a reading list that keeps up with you, and{" "}
-                <a
-                  href={FOOTER_TOOLS[1].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-900"
-                >
-                  Pickfrompic
-                </a>
-                , which pulls color palettes out of any image.
+                If you find it useful, you can star it on GitHub or support it
+                through the coffee link in the footer.
               </p>
             </div>
           </div>
@@ -278,29 +252,7 @@ const LandingPage = ({ onNavigate }) => {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-10 sm:grid-cols-2">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-                  More free tools
-                </p>
-                <ul className="mt-4 space-y-4">
-                  {FOOTER_TOOLS.map((tool) => (
-                    <li key={tool.url}>
-                      <a
-                        href={tool.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={footLinkClass}
-                      >
-                        {tool.name}
-                        <ArrowUpRight className="h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100" />
-                      </a>
-                      <p className="mt-0.5 text-xs text-neutral-400">{tool.desc}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
+            <div className="mt-10">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
                   Connect

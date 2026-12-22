@@ -1,11 +1,6 @@
 import React from "react";
-import { ArrowUpRight, Bug, FileText, Github, Heart, LayoutTemplate, Shapes } from "lucide-react";
+import { ArrowUpRight, Bug, FileText, Github, Heart } from "lucide-react";
 import DocumentsPanel from "../shared/DocumentsPanel.jsx";
-
-const OPEN_SOURCE_PROJECTS = [
-  { name: "Readmade", url: "https://github.com/bilalmlkdev/readmade", icon: Shapes },
-  { name: "Pickfrompic", url: "https://github.com/bilalmlkdev/pickfrompic", icon: LayoutTemplate },
-];
 
 const LINKS = {
   sponsor: "https://ko-fi.com/bilalmlkdev",
@@ -75,25 +70,6 @@ const SideNav = ({ active = "invoice", onSelect = () => {} }) => {
       </div> */}
 
       <div className="mt-auto">
-        <div className="mt-6 flex justify-start items-center gap-2 bg-neutral-50/50 rounded-sm px-4 py-1">
-          <h1 className="text-neutral-900 text-xs">Other free tools</h1>
-        </div>
-        {OPEN_SOURCE_PROJECTS.map((project) => {
-          const Icon = project.icon;
-          return (
-            <a
-              key={project.url}
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={navLinkClass}
-            >
-              <Icon className="text-neutral-500" size={12} />
-              <h1 className="text-sm text-neutral-500 hover:text-blue-800 border-b border-neutral-500 hover:border-blue-800">{project.name}</h1>
-            </a>
-          );
-        })}
-
         <div className="mt-6 flex justify-start items-center gap-2 bg-neutral-50/50 rounded-sm px-4 py-1">
           <h1 className="text-neutral-900 text-xs">Support the project</h1>
         </div>
