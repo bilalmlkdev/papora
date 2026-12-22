@@ -65,13 +65,22 @@ const DocumentsPanel = () => {
             >
               <Copy size={11} className="text-neutral-500" />
             </button>
-            <button
-              onClick={() => setPendingDelete(doc)}
-              title="Delete"
-              className="p-1 rounded hover:bg-red-50 opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer transition-opacity"
-            >
-              <Trash2 size={11} className="text-red-500" />
-            </button>
+            {documents.length > 1 ? (
+              <button
+                onClick={() => setPendingDelete(doc)}
+                title="Delete"
+                className="p-1 rounded hover:bg-red-50 opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer transition-opacity"
+              >
+                <Trash2 size={11} className="text-red-500" />
+              </button>
+            ) : (
+              <span
+                title="The last document cannot be deleted"
+                className="rounded-sm border border-neutral-200 px-1 py-0.5 text-[9px] uppercase tracking-wide text-neutral-400"
+              >
+                Default
+              </span>
+            )}
           </div>
         ))}
       </div>

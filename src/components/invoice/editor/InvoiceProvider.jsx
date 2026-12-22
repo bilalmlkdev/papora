@@ -184,23 +184,23 @@ export const InvoiceProvider = ({ children }) => {
 
   const removeDocument = useCallback(
     async (id) => {
+      const all = await listDocuments(KIND);
+      // The last document stays: deleting it would only recreate a blank one.
+      if (all.length <= 1) return;
+
       await deleteDocument(id);
       const docs = await listDocuments(KIND);
       setDocuments(docs);
       if (id !== currentDocumentId) return;
 
-      if (docs.length > 0) {
-        const doc = await getDocument(docs[0].id);
-        if (doc) {
-          setInvoiceData(migrateInvoiceData(doc.data));
-          setCurrentDocumentId(doc.id);
-          localStorage.setItem(ACTIVE_DOC_KEY, doc.id);
-        }
-      } else {
-        await createFreshDocument();
+      const doc = docs[0] ? await getDocument(docs[0].id) : null;
+      if (doc) {
+        setInvoiceData(migrateInvoiceData(doc.data));
+        setCurrentDocumentId(doc.id);
+        localStorage.setItem(ACTIVE_DOC_KEY, doc.id);
       }
     },
-    [currentDocumentId, createFreshDocument]
+    [currentDocumentId]
   );
 
   useEffect(() => {
