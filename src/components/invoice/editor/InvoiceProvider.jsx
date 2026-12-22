@@ -296,17 +296,19 @@ export const InvoiceProvider = ({ children }) => {
   };
 
   const updateItem = (index, field, value) => {
-    const newItems = [...invoiceData.items];
-    newItems[index] = {
-      ...newItems[index],
-      [field]:
-        field === "price" || field === "qty"
-          ? typeof value === "number"
-            ? value
-            : parseFloat(value) || 0
-          : value,
-    };
-    setInvoiceData((prev) => ({ ...prev, items: newItems }));
+    const parsed =
+      field === "price" || field === "qty"
+        ? typeof value === "number"
+          ? value
+          : parseFloat(value) || 0
+        : value;
+    // Functional update: the edit dialog patches several fields in a row,
+    // and each patch must see the previous one.
+    setInvoiceData((prev) => {
+      const items = [...prev.items];
+      items[index] = { ...items[index], [field]: parsed };
+      return { ...prev, items };
+    });
   };
 
   const addItem = (item = { name: "", description: "", qty: 1, price: 0 }) => {
@@ -317,10 +319,10 @@ export const InvoiceProvider = ({ children }) => {
   };
 
   const removeItem = (index) => {
-    if (invoiceData.items.length > 1) {
-      const newItems = invoiceData.items.filter((_, i) => i !== index);
-      setInvoiceData((prev) => ({ ...prev, items: newItems }));
-    }
+    setInvoiceData((prev) => {
+      if (prev.items.length <= 1) return prev;
+      return { ...prev, items: prev.items.filter((_, i) => i !== index) };
+    });
   };
 
   const updatePayment = (index, field, value) => {
