@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { Copy, Plus, Trash2 } from "lucide-react";
 import { useDocuments } from "./documentsContext.js";
+import ConfirmDialog from "./ConfirmDialog.jsx";
 
 const documentTitle = (doc) => {
   const data = doc.data || {};
@@ -13,6 +14,7 @@ const documentTitle = (doc) => {
 
 const DocumentsPanel = () => {
   const docs = useDocuments();
+  const [pendingDelete, setPendingDelete] = useState(null);
   if (!docs) return null;
 
   const {
@@ -23,12 +25,6 @@ const DocumentsPanel = () => {
     duplicateDocument,
     deleteDocument,
   } = docs;
-
-  const handleDelete = (doc) => {
-    if (window.confirm(`Delete ${documentTitle(doc)}? This cannot be undone.`)) {
-      deleteDocument(doc.id);
-    }
-  };
 
   return (
     <div>
@@ -70,7 +66,7 @@ const DocumentsPanel = () => {
               <Copy size={11} className="text-neutral-500" />
             </button>
             <button
-              onClick={() => handleDelete(doc)}
+              onClick={() => setPendingDelete(doc)}
               title="Delete"
               className="p-1 rounded hover:bg-red-50 opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer transition-opacity"
             >
@@ -79,6 +75,21 @@ const DocumentsPanel = () => {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        isOpen={pendingDelete !== null}
+        title="Delete document?"
+        message={
+          pendingDelete
+            ? `${documentTitle(pendingDelete)} will be removed from this browser. This cannot be undone.`
+            : ""
+        }
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          deleteDocument(pendingDelete.id);
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 };
